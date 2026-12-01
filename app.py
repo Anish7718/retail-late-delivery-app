@@ -10,6 +10,20 @@ Required files:
     llm_helper.py
 """
 
+# ============================================================
+# 1. PYTHON LIBRARY PATH
+# ============================================================
+
+import sys
+
+# Load OpenAI SDK and dependencies from D drive
+sys.path.insert(0, r"D:\PythonPackages")
+
+
+# ============================================================
+# 2. IMPORTS
+# ============================================================
+
 from pathlib import Path
 import os
 
@@ -25,15 +39,16 @@ from scoring import (
     zip_distance_km
 )
 
+# IMPORTANT: Keep this import AFTER sys.path.insert()
 from llm_helper import explain_order_risk
 
 
 # ============================================================
-# 1. AZURE OPENAI CONFIGURATION
+# 3. AZURE OPENAI CONFIGURATION
 # ============================================================
 
-# Load credentials from local Streamlit secrets.
-# API keys must never be hardcoded in this file.
+# Load credentials from Streamlit secrets.
+# Never hardcode API keys in this file.
 
 try:
     for key in (
@@ -49,7 +64,7 @@ except Exception:
 
 
 # ============================================================
-# 2. APP CONFIGURATION
+# 4. APP CONFIGURATION
 # ============================================================
 
 ASSET_DIR = Path(__file__).parent / "app_assets"
@@ -64,7 +79,33 @@ st.set_page_config(
 
 
 # ============================================================
-# 3. LOAD MODEL ASSETS
+# 5. AZURE CONNECTION DIAGNOSTICS
+# ============================================================
+
+endpoint_loaded = bool(
+    os.getenv("AZURE_OPENAI_ENDPOINT", "").strip()
+)
+
+api_key_loaded = bool(
+    os.getenv("AZURE_OPENAI_API_KEY", "").strip()
+)
+
+deployment_name = os.getenv(
+    "AZURE_OPENAI_DEPLOYMENT",
+    "gpt-5-mini"
+).strip()
+
+with st.expander(
+    "🔎 Azure OpenAI connection diagnostics",
+    expanded=False
+):
+    st.write("Endpoint loaded:", endpoint_loaded)
+    st.write("API key loaded:", api_key_loaded)
+    st.write("Deployment:", deployment_name or "Missing")
+
+
+# ============================================================
+# 6. LOAD MODEL ASSETS
 # ============================================================
 
 @st.cache_resource
@@ -76,7 +117,6 @@ try:
     A = get_assets()
 
 except Exception as e:
-
     st.error(f"Could not load app_assets: {e}")
 
     st.info(
@@ -89,14 +129,12 @@ except Exception as e:
 
 
 cfg = A["cfg"]
-
 choices = cfg["choices"]
-
 defaults = cfg["defaults"]
 
 
 # ============================================================
-# 4. DASHBOARD HEADER
+# 7. DASHBOARD HEADER
 # ============================================================
 
 st.title("📦 Late Delivery Risk Dashboard")
@@ -110,7 +148,7 @@ st.caption(
 
 
 # ============================================================
-# 5. DASHBOARD TABS
+# 8. DASHBOARD TABS
 # ============================================================
 
 tab_calc, tab_state, tab_month, tab_model = st.tabs(
@@ -124,11 +162,7 @@ tab_calc, tab_state, tab_month, tab_model = st.tabs(
 
 
 def pick(options, preferred):
-    """
-    Select the preferred dropdown value.
-    If unavailable, select the first available option.
-    """
-
+    """Select preferred dropdown value, otherwise first available."""
     return options.index(preferred) if preferred in options else 0
 
 
@@ -295,10 +329,7 @@ with tab_calc:
         )
 
         if pd.notna(distance_km):
-
-            st.caption(
-                f"Distance: {distance_km:,.0f} km"
-            )
+            st.caption(f"Distance: {distance_km:,.0f} km")
 
     else:
 
@@ -431,10 +462,18 @@ with tab_calc:
                     "GPT-5-mini is generating an explanation..."
                 ):
 
+                    # Convert dictionary into list of tuples.
+                    # llm_helper.py expects factors as tuples.
+
+                    explanation_factors = [
+                        (name, str(value))
+                        for name, value in order_context.items()
+                    ]
+
                     text, source = explain_order_risk(
                         res["score"],
                         res["band"],
-                        order_context
+                        explanation_factors
                     )
 
                 st.write(text)
@@ -657,7 +696,6 @@ with tab_model:
     # --------------------------------------------------------
 
     gv = A["gain_valid"]
-
     gt = A["gain_test"]
 
     if gv is not None and gt is not None:
