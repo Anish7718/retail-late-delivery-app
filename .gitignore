@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.env
+.streamlit/secrets.toml
+data/
+*.ipynb_checkpoints
+# Private Azure credentials
+.streamlit/secrets.toml
