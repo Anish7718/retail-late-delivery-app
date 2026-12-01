@@ -1,0 +1,7 @@
+split,band,orders,share_of_orders_%,late_pct
+valid,High,1355,10.002,22.952
+valid,Low,9483,70.001,3.459
+valid,Medium,2709,19.997,10.262
+test,High,3250,17.47,10.585
+test,Low,10589,56.921,2.805
+test,Medium,4764,25.609,7.935

@@ -1,0 +1,24 @@
+{
+  "task": "Binary classification: will a delivered order arrive after the estimated date (is_late)",
+  "population": 96470,
+  "late_rate_overall_pct": 8.11,
+  "model": "HistGradientBoostingClassifier",
+  "feature_set": "base",
+  "n_features": 17,
+  "split": {
+    "train": 64320,
+    "valid": 13547,
+    "test": 18603
+  },
+  "valid_auc": 0.752,
+  "test_auc": 0.693,
+  "top10_lift_valid": 3.39,
+  "top10_lift_test": 2.14,
+  "rolling_mean_auc_06": 0.697,
+  "limitations": [
+    "late rate varies strongly by month (1.4% to 21.4%) due to factors unknown at purchase time",
+    "probabilities are not calibrated to the shifting base rate; use ranking (top X%) not raw probability",
+    "last months are censored: undelivered orders are missing from the data",
+    "05b time-aware features did not improve rolling AUC and were dropped"
+  ]
+}
